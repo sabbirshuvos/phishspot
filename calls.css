@@ -1,0 +1,114 @@
+/* The checker has the same two-column grid as the practice screen. */
+.srOnly{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap}
+#mobileRisk{display:none}
+.callHero .art{width:61%;right:-3.5%}
+.callHero .sonar{width:50%;left:49%;top:50%}
+.private{margin-top:20px;font-size:.88rem;color:var(--aqua);gap:7px}
+.callGrid{grid-template-columns:minmax(0,1.23fr) minmax(0,1fr)}
+.ask,.callResult,.callHelp{padding:var(--pad)}
+.clearCall{color:var(--muted);font-size:.86rem;min-height:34px}
+#avoid{color:#adbed4;font-size:.93rem;margin:5px 0 16px}
+#callText{width:100%;min-height:124px;resize:vertical;display:block;background:#091421;color:var(--ink);font:inherit;padding:15px 17px;line-height:1.65;border:1px solid #354962;border-radius:14px;caret-color:var(--aqua);transition:border-color .2s,box-shadow .2s}
+#callText::placeholder{color:#91a5be;opacity:1}
+#callText:focus{border-color:#55e9cf;outline:none;box-shadow:0 0 0 4px #5cf4d310}
+.callTools,.localNote,.signals button,.verifyNote,.riskTop,.sources,.reasons section>div,.reasons b{display:flex;align-items:center;gap:9px}
+.callTools{gap:20px;margin-top:10px;flex-wrap:wrap}
+.callTools button{color:var(--aqua);font-size:.88rem;min-height:34px}
+.callTools button+button{color:var(--body)}
+#importNote:not(:empty){color:var(--amber);margin-top:9px;font-size:.89rem}
+.ruleSeparator{height:1px;background:var(--border);margin:17px 0 21px}
+.signals{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:9px;margin:16px 0 21px}
+.signals button{background:#15253a;border:1px solid #2b405a;color:#d3deed;font-size:.86rem;border-radius:11px;justify-content:flex-start;text-align:left;padding:10px 13px;line-height:1.4;min-height:47px}
+.signals button svg{color:#99b6d6}
+.signals button[aria-pressed=true]{color:#b0ffed;border-color:#32897e;background:#0f383b}
+.signals [aria-pressed=true] svg{color:var(--aqua)}
+.showCall{width:100%;transition-property:box-shadow,transform}
+.showCall:disabled{background:#26394e;color:#a5b8ce;box-shadow:none}
+.localNote,.limits{color:var(--muted);font-size:.83rem}
+.localNote{justify-content:center;margin-top:15px;align-items:flex-start}
+.localNote svg{margin-top:2px}
+.callAside{display:grid;gap:var(--gap)}
+.idle{--risk:var(--aqua)}
+.high{--risk:var(--red)}
+.verify{--risk:var(--amber)}
+.unclear{--risk:var(--blue)}
+.callResult{position:relative;overflow:hidden;isolation:isolate;background:radial-gradient(ellipse at 10% -15%,color-mix(in srgb,var(--risk) 14%,transparent),transparent 54%),linear-gradient(135deg,#122035,#0e1929);border-color:color-mix(in srgb,var(--risk) 32%,#182a40);scroll-margin:8px}
+.callResult:before{content:"";pointer-events:none;position:absolute;z-index:-1;inset:0;background:radial-gradient(circle,color-mix(in srgb,var(--risk) 22%,transparent) 1px,transparent 1.2px) 0 0/13px 13px;mask-image:radial-gradient(260px 160px at right top,black,transparent)}
+.riskTop{gap:28px;padding:12px 0 8px 12px}
+.riskBadge{display:grid;place-items:center;isolation:isolate;width:63px;height:63px;flex:none;position:relative;border:1px solid currentColor;color:var(--risk);border-radius:50%;background:color-mix(in srgb,var(--risk) 11%,transparent);box-shadow:inset 0 0 18px color-mix(in srgb,var(--risk) 15%,transparent),0 0 26px color-mix(in srgb,var(--risk) 16%,transparent)}
+.riskBadge::before,.riskBadge::after{content:"";position:absolute;z-index:-1;border-radius:50%;inset:-7px;border:1px solid;opacity:.4}
+.riskBadge::after{inset:-14px;opacity:.6;border-style:dashed;border-width:1px}
+@media(prefers-reduced-motion:no-preference){
+ .idle .riskBadge::after{animation:scan 60s linear infinite}
+ @keyframes scan{to{transform:rotate(1turn)}}
+}
+.riskTop span{color:var(--body);font-size:.69rem}
+#riskTitle{font-size:clamp(1.6rem,2.25vw,2rem);color:var(--risk);line-height:1.16;margin-top:5px}
+.lead{margin-top:22px;color:var(--ink);font-size:1.03rem}
+.verifyNote{margin:20px 0 15px;background:#0a1524;border:1px solid var(--line);border-radius:12px;padding:14px;align-items:flex-start;gap:12px}
+.verifyNote svg{color:var(--risk);margin-top:3px}
+.verifyNote p,.reasons section p,.callHelp details p,.callHelp li{font-size:.92rem;color:#c0cede}
+.reasons{border-top:1px solid var(--border);margin-top:21px;padding-top:18px}
+.reasons section{padding:14px 0;border-bottom:1px solid var(--line)}
+.reasons section:last-child{border:none;padding-bottom:0}
+.reasons section>div{justify-content:space-between;gap:5px}
+.reasons b{color:var(--risk);font-size:.96rem}
+.reasons small{font-size:.72rem;white-space:nowrap;background:#203147;color:#d5e3f9;padding:3px 8px;border-radius:6px}
+.reasons p{margin-top:6px}
+.callResult .secondary{margin-top:18px}
+.callHelp{padding-block:4px}
+.callHelp details{border-bottom:1px solid var(--line)}
+.callHelp p,.callHelp ol{margin:0 0 16px}
+.callHelp ol{padding-left:20px}
+.callHelp li+li{margin-top:10px}
+.sources{gap:19px;padding:16px 0;font-size:.83rem;color:var(--blue);flex-wrap:wrap}
+.sources a{gap:5px}
+@media(hover:hover){
+ .signals button:hover{border-color:var(--aqua)}
+ .sources a:hover,.clearCall:hover,.callTools button:hover{color:#fff}
+}
+@media(max-width:950px){
+ .callGrid{grid-template-columns:minmax(0,1.16fr) minmax(0,1fr)}
+ .signals button{font-size:.8rem;padding:10px;gap:8px}
+ .ask h2{font-size:1.3rem}
+ .riskTop{gap:23px}
+ .riskBadge{width:53px;height:53px}
+ .callHelp summary{font-size:.94rem}
+}
+@media(max-width:780px){
+ .callGrid{grid-template-columns:100%}
+ #mobileRisk{display:flex;justify-content:flex-start;text-align:left;position:sticky;top:5px;z-index:4;margin-bottom:var(--gap);width:100%;border:1px solid color-mix(in srgb,var(--risk) 44%,#15283d);padding:13px 16px;color:var(--risk);border-radius:13px;background:color-mix(in srgb,var(--risk) 9%,#0a1524);box-shadow:0 5px 18px #0209116b;font-size:.96rem}
+ #mobileRisk span{font-size:.8rem;color:var(--body);margin-left:auto;text-decoration:underline;text-underline-offset:4px}
+ .callGrid :is(button,details,textarea,.callResult,summary){scroll-margin-top:65px}
+ .callHero .art{right:-3.5%;width:57%}
+ .callHero .intro p{max-width:92%}
+ .signals button{font-size:.87rem}
+}
+@media(max-width:600px){
+ .callHero .intro p{max-width:58%}
+ .callHero .art{width:61%;right:-4.3%;mask-image:linear-gradient(90deg,transparent 19%,#000 39%,#000 87%,transparent)}
+ .callHero .art img{width:160%;margin-left:-13%}
+ .callHero .sonar{left:64%;width:82%}
+ .private{margin-top:13px;font-size:.78rem}
+ .ask h2{font-size:1.2rem}
+ .clearCall{font-size:.78rem;gap:5px;flex:none}
+ #avoid{font-size:.86rem}
+ #callText{padding:12px 13px}
+ .callTools{gap:16px}
+ .callTools button{font-size:.82rem;gap:6px}
+ .signals{gap:8px}
+ .signals button{padding:11px 9px;gap:8px;font-size:.79rem;min-height:58px}
+ .riskTop{padding-left:10px;gap:23px}
+ .riskBadge svg{width:27px}
+ #riskTitle{font-size:1.5rem}
+ .lead{font-size:.97rem}
+ .reasons b{font-size:.88rem;gap:5px}
+ .reasons small{font-size:.67rem}
+}
+@media(max-width:360px){
+ .callTools{gap:13px}
+ .callTools button{font-size:.76rem}
+ .signals button{flex-direction:column;text-align:center;justify-content:center}
+ .ask h2{font-size:1.06rem}
+ .sources{gap:12px;font-size:.76rem}
+}
