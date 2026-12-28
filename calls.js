@@ -32,7 +32,8 @@ function callView(){
   <div class="callTools">
    <button data-call="example">${icon('bulb',17)} ${t('Try an example','উদাহরণ দেখো')}</button>
    <button data-call="import">${icon('upload',17)} ${t('Import text','টেক্সট খোলো')}</button>
-   <input hidden type="file" id="transcript" accept=".txt,.vtt,.srt,text/plain">
+   <a class="tiny" href="#audio">${icon('wave',18)} ${t('Audio or voice','অডিও বা ভয়েস')}</a>
+   <input hidden type="file"  id="transcript" accept=".txt,.vtt,.srt,text/plain">
   </div>
   <div id="importNote" role="status"></div>
   <div class="ruleSeparator"></div>
@@ -53,7 +54,7 @@ function callView(){
     </ol></details>
     <details id="callMethod"><summary>${icon('help',21)}<span>${t('How this works','যেভাবে কাজ করে')}</span>${icon('down',17)}</summary>
     <p>${t('Local rules match common phrases and your selections. Requests for codes, card details or remote control and some combinations such as money plus pressure raise the risk. Context, spelling or a new scam may fool the rules. Caller ID can be spoofed.','নির্দিষ্ট শব্দ আর তোমার পছন্দের সংকেত মিলিয়ে ফল দেখানো হয়। কোড, কার্ডের তথ্য বা স্ক্রিনের নিয়ন্ত্রণ চাইলে কিংবা সময়ের চাপ দিয়ে টাকা চাইলে ঝুঁকি বেশি। প্রসঙ্গ, বানান বা নতুন কৌশলের কারণে ভুল হতে পারে। নম্বরও নকল করা যায়।')}</p>
-    <p>${t('Import a UTF-8 text transcript (.txt, .srt, .vtt) up to 12,000 characters and 128 KB. Split longer conversations. This site does not listen to your phone or accept raw audio.','সর্বোচ্চ ১২,০০০ অক্ষর ও ১২৮ কেবির UTF-8 টেক্সট (.txt, .srt, .vtt) খোলা যায়। বড় হলে ভাগ করো। সাইট সরাসরি ফোন শোনে না বা অডিও নেয় না।')}</p>
+    <p>${t('Import a UTF-8 text transcript (.txt, .srt, .vtt) up to 12,000 characters and 128 KB. Split longer conversations. For a recording, use Audio. Live phone calls are never monitored.','সর্বোচ্চ ১২,০০০ অক্ষর ও ১২৮ কেবির UTF-8 টেক্সট (.txt, .srt, .vtt) খোলা যায়। বড় হলে ভাগ করো। রেকর্ডিংয়ের জন্য অডিও বেছে নাও। সরাসরি ফোন কল শোনা হয় না।')}</p>
     <p>${t('Leaving this tab or pressing Clear removes the input from the app. Only use text you’re allowed to analyse.','অন্য সেকশনে গেলে বা মুছো চাপলে অ্যাপ থেকে লেখাটি সরে যায়। অনুমতি আছে এমন কথাই ব্যবহার করো।')}</p>
     </details>
     <div class="sources">${callSources.map(([url,label])=>`<a href="${url}" target="_blank" rel="noreferrer noopener">${label}${icon('out',14)}</a>`).join('')}</div>
@@ -61,7 +62,9 @@ function callView(){
  </aside></div><span class="srOnly" role="status" id="analysisStatus"></span>`;
 }
 function callFeedback(){
- const {level,matched,auto}=analyseCall(callDraft.text,callDraft.picked);
+ const r=callDraft.text.trim()||callDraft.picked.length?assess(callDraft.text,'calls',callDraft.picked):analyseCall('',[]);
+ const {level,matched,auto}=r;
+ reportResult=level==='idle'?null:r;
  const idle=level==='idle', high=level==='high';
  const name=tr(headings[level]);
  const title=level==='high'?'shieldAlert':level==='verify'?'help':level==='idle'?'radar':'zoom';
@@ -76,9 +79,11 @@ function callFeedback(){
  result.className='card callResult '+level;
  result.innerHTML=`<div class="riskTop"><div class="riskBadge">${icon(title,32)}</div>
     <div><span>${t('Call assessment','কল যাচাইয়ের ফল')}</span><h2 id="riskTitle">${name}</h2></div></div>
+    ${idle?'':`<div class="resultMeta">${tr(families[r.family])} · ${r.language}</div>`}
     <p class="lead">${lead}</p>
     ${reasons.length?`<div class="reasons"><h3>${t('Warning signs','সতর্কতার কারণ')} (${n(reasons.length)})</h3>
-     ${reasons.map(s=>`<section><div><b>${icon(s.icon,16)}${tr(s.title)}</b><small>${auto.includes(s.key)?t('In text','লেখায় মিলেছে'):t('Selected','বেছে নিয়েছ')}</small></div><p>${tr(s.why)}</p></section>`).join('')}</div>`:''}
+     ${reasons.map(s=>`<section><div><b>${icon(s.icon,16)}${tr(s.title)}</b><small>${auto.includes(s.key)?t('In text','লেখায় মিলেছে'):t('Selected','বেছে নিয়েছ')}</small></div>${auto.includes(s.key)&&r.evidence.some(e=>e.key===s.key)?`<mark dir="auto">${escapeText(r.evidence.find(e=>e.key===s.key).clause.slice(0,165))}</mark>`:''}<p>${tr(s.why)}</p></section>`).join('')}</div>`:''}
+    ${idle?'':r.extra.map(k=>`<p class="limits">${tr(linkNotes[k])}</p>`).join('')+resultActions()}
     <div class="verifyNote">${icon('handset',19)}<p>${t('Call back using the official app or a trusted number you already have. Don’t rely on the number shown by the caller.','প্রতিষ্ঠানের অফিসিয়াল অ্যাপ বা আগে থেকে পরিচিত নম্বরে নিজে যোগাযোগ করো। কলারের দেখানো নম্বরের ওপর নির্ভর কোরো না।')}</p></div>
     <p class="limits">${t('Rule-based guidance only. It cannot verify the caller or detect every scam.','নিয়মভিত্তিক অনুমান। কলারের পরিচয় যাচাই বা সব প্রতারণা শনাক্ত করতে পারে না।')}</p>
     ${high?`<button class="secondary" data-call="help">${t('I shared information or money','ইতিমধ্যে তথ্য বা টাকা দিয়েছি')}</button>`:''}`;
@@ -167,7 +172,7 @@ document.addEventListener('click',event=>{
    b.innerHTML=icon(on?s.icon:'check',17)+tr(s.title);
    callFeedback();break;
   }
-  case 'show':seeCallResult();break;
+  case 'show':userScan(reportResult,'calls');seeCallResult();break;
   case 'clear':newCallDraft();render('#callText');break;
   case 'import':$('#transcript').click();break;
   case 'example':openSamples();break;
@@ -177,5 +182,3 @@ document.addEventListener('click',event=>{
    $('#helpAfter').open=true;$('#helpAfter summary').focus();$('#helpAfter').scrollIntoView({block:'nearest'});break;
  }
 });
-window.addEventListener('pagehide',()=>{newCallDraft();if($('#callText')){ $('#callText').value=''; app.replaceChildren(); }});
-window.addEventListener('pageshow',event=>{if(event.persisted&&page()==='calls')render();});

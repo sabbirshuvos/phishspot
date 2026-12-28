@@ -1,0 +1,13 @@
+{
+ "name":"PhishSpot · Scam scanner",
+ "short_name":"PhishSpot",
+ "description":"Scan suspicious messages and calls on your device. Practise spotting phishing.",
+ "id":"./","scope":"./","start_url":"./","display":"standalone",
+ "theme_color":"#070e19","background_color":"#070e19",
+ "icons":[
+  {"src":"icon-192.png","sizes":"192x192","type":"image/png","purpose":"any"},
+  {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"any"},
+  {"src":"icon-512.png","sizes":"512x512","type":"image/png","purpose":"maskable"}
+ ],
+ "shortcuts":[{"name":"Check a call","url":"./#calls"},{"name":"Read a QR code","url":"./#qr"},{"name":"Scan a screenshot","url":"./#image"}]
+}

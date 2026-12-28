@@ -42,3 +42,20 @@ glyphs.wave='<path d="M2 10v4m4-7v10m4-15v20m4-17v14m4-11v8m4-6v4"/>';
 glyphs.clock='<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>';
 glyphs.upload='<path d="M12 16V3M7 8l5-5 5 5M3 15v4q0 2 2 2h14q2 0 2-2v-4"/>';
 glyphs.out='<path d="M5 19 19 5M6 5h13v13"/>';
+
+Object.assign(glyphs,{
+  camera:'<path d="M3 7h4l2-3h6l2 3h4q1 0 1 2v10q0 1-1 1H3q-1 0-1-1V9q0-2 1-2Z"/><circle cx="12" cy="13" r="4"/>',
+  pic:'<rect x="3" y="3" width="18" height="18" rx="4"/><circle cx="8" cy="8" r="1.7"/><path d="m4 18 5-5 4 4m-2-2 5-5 5 5"/>',
+  mic:'<rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 11a7 7 0 0 0 14 0m-7 7v4m-3 0h6"/>',
+  stop:'<rect x="5" y="5" width="14" height="14" rx="2" fill="currentColor"/>',
+  qr:'<path d="M3 3h7v7H3zM14 3h7v7h-7zM3 14h7v7H3zM14 14h3v3h-3v4m7-7v3m-3 4h3"/><path d="M6.5 6.5h.01M17.5 6.5h.01M6.5 17.5h.01"/>',
+  bot:'<path d="M11 3Q10 11 2 12q8 1 9 9 1-8 9-9-8-1-9-9ZM19 2v5m-2.5-2.5h5M20 17v4m-2-2h4"/>',
+  sun:'<circle cx="12" cy="12" r="4"/><path d="M12 2v2m0 16v2M2 12h2m16 0h2M5 5l1.4 1.4m11.2 11.2L19 19M5 19l1.4-1.4M19 5l-1.4 1.4"/>',
+  moon:'<path d="M21 14a9 9 0 0 1-11-11A9.3 9.3 0 1 0 21 14Z"/>',
+  download:'<path d="M12 3v13m-5-5 5 5 5-5M3 16v3q0 2 2 2h14q2 0 2-2v-3"/>',
+  right:'<path d="m9 5 7 7-7 7"/>',
+  trash:'<path d="M3 6h18M9 6V3h6v3M5 6l1 15h12l1-15M10 11v6m4-6v6"/>',
+  scan:'<path d="M3 9V5q0-2 2-2h4m6 0h4q2 0 2 2v4M3 15v4q0 2 2 2h4m6 0h4q2 0 2-2v-4M2 12h20M8 8h4m-4 8h8"/>',
+  layers:'<path d="m12 2 10 5-10 5L2 7zM2 12l10 5 10-5M2 17l10 5 10-5"/>',
+  calendar:'<rect x="3" y="5" width="18" height="16" rx="3"/><path d="M7 3v4m10-4v4M3 10h18m-13 5 3 3 5-5"/>'
+});

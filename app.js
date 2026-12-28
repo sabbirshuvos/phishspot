@@ -18,7 +18,7 @@ const setName=i=>tr(topics[i]);
 const channelName=k=>({email:t('Email','ইমেইল'),sms:t('SMS','এসএমএস'),chat:t('Chat','চ্যাট')})[k];
 const verdict=phish=>phish?t('Phishing','ফিশিং'):t('Legit','আসল');
 const current=()=>state.rounds[state.topic];
-const page=()=>['progress','guide','calls'].includes(location.hash.slice(1))?location.hash.slice(1):'practice';
+const page=()=>['practice','progress','guide','calls','assistant'].includes(location.hash.slice(1))?location.hash.slice(1):'scan';
 let showHint=false, inspect=false, alertTimer;
 const hideClues=()=>{showHint=inspect=false;};
 function notice(text) {
@@ -27,15 +27,17 @@ function notice(text) {
   alertTimer=setTimeout(()=>$('#notice').textContent='',2400);
 }
 function header(){
- const tabs=[['practice','practice',t('Practice','অনুশীলন')],['calls','handset',t('Call Check','কল যাচাই')],['progress','stats',t('My progress','অগ্রগতি')],['guide','book',t('Field guide','নির্দেশিকা')]];
+ const tabs=[['scan','scan',t('Scan','স্ক্যান')],['calls','handset',t('Call Check','কল যাচাই')],['practice','target',t('Practice','অনুশীলন')],['progress','stats',t('Progress','অগ্রগতি')],['assistant','bot',t('Assistant','সহায়ক')]];
+ const themeLabel=record.theme==='light'?t('Dark mode','ডার্ক মোড'):t('Light mode','লাইট মোড');
+ const installLabel=t('Install app','অ্যাপ ইনস্টল');
  document.documentElement.lang=t('en','bn');
- document.title='PhishSpot · '+tabs.find(x=>x[0]===page())[2];
+ document.title='PhishSpot · '+(page()==='guide'?t('Field guide','নির্দেশিকা'):tabs.find(x=>x[0]===page())[2]);
  $('header').innerHTML=`<div class="wrap bar">
-  <a href="#practice" class="brand" lang="en"><img width="39" height="41" src="mark.svg" alt="">Phish<span>Spot</span></a>
+  <a href="#scan" class="brand" lang="en"><img width="39" height="41" src="mark.svg" alt="">Phish<span>Spot</span><em>AI</em></a>
   <nav aria-label="${t('Main','প্রধান মেনু')}">${tabs.map(([id,symbol,label])=>`<a href="#${id}" ${page()===id?'aria-current="page"':''}>${icon(symbol)}${label}</a>`).join('')}</nav>
-  <div class="language">${icon('globe',19)}<div>${['EN','বাংলা'].map((label,i)=>`<button type="button" lang="${i?'bn':'en'}" data-act="lang" data-id="${i}" aria-pressed="${state.lang===i}">${label}</button>`).join('')}</div></div>
+  <div class="language">${action('install','', 'download','utility',`aria-label="${installLabel}" title="${installLabel}"`)}${action('theme','',record.theme==='light'?'moon':'sun','utility',`aria-label="${themeLabel}" title="${themeLabel}"`)}<div>${['EN','বাংলা'].map((label,i)=>`<button type="button" lang="${i?'bn':'en'}" data-act="lang" data-id="${i}" aria-pressed="${state.lang===i}">${label}</button>`).join('')}</div></div>
  </div>`;
- $('footer').innerHTML=`<span>${icon('lock',15)}${page()==='calls'?t('No access to your phone calls or contacts.','কল বা কন্টাক্টে অ্যাপের প্রবেশাধিকার নেই।'):t('Fictional messages. No real inbox access.','সব বার্তা কাল্পনিক। আসল ইনবক্স ব্যবহার করা হয় না।')}</span><button data-act="privacy">${t('Privacy & data','গোপনীয়তা ও ডেটা')}</button>`;
+ $('footer').innerHTML=`<span>${icon('lock',15)}${t('Checks run on this device','এই ডিভাইসেই যাচাই হয়')}</span><div class="row"><a href="#guide">${icon('book',16)}${t('Field guide','নির্দেশিকা')}</a><button data-act="privacy">${t('Privacy & data','গোপনীয়তা ও ডেটা')}</button></div>`;
 }
 function hero(call=false){
  const art=call?'<img src="receiver.webp" width="1440" height="480" alt="">':'<img src="angler.webp" width="1440" height="554" alt="">';
@@ -143,10 +145,11 @@ function stats(){
  const total=state.stats.reduce((sum,s)=>sum+s.total,0);
  const good=state.stats.reduce((sum,s)=>sum+s.right,0);
  const seen=state.stats.filter(s=>s.total).length;
- const metrics=[[t('Messages tried','দেখা বার্তা'),n(seen)+' / '+n(cases.length)],[t('Correct answers','সঠিক উত্তর'),n(good)+' / '+n(total)],[t('Accuracy','সঠিকের হার'),total?n(Math.round(good*100/total))+'%':'—'],[t('Best streak','টানা সঠিক (সেরা)'),n(state.best)]];
+ const metrics=[[t('Messages tried','দেখা বার্তা'),n(seen)+' / '+n(cases.length)],[t('Correct answers','সঠিক উত্তর'),n(good)+' / '+n(total)],[t('Safety score','সেফটি স্কোর'),total?n(Math.round(good*100/total))+'%':'—'],[t('Best streak','টানা সঠিক (সেরা)'),n(state.best)]];
  return `<div class="eyebrow over">${icon('stats',18)}${t('Practice history','অনুশীলনের হিসাব')}</div><h1 class="pageTitle">${t('My <span>progress.</span>','আমার <span>অগ্রগতি</span>')}</h1>
   <p>${t('Results on this browser, including retries. Each set remembers where you left off.','এই ব্রাউজারে সব চেষ্টার হিসাব। প্রতিটি সেট যেখানে রেখেছিলে সেখান থেকেই শুরু হবে।')}</p>
   <div class="metrics">${metrics.map(([l,v],i)=>`<div class="card"><div class="statIcon">${icon(['email','safe','target','fire'][i],24)}</div><div>${l}<strong>${v}</strong></div></div>`).join('')}</div>
+  ${logPanel()}
   <div class="columns"><section class="card section"><h2>${t('Practice sets','অনুশীলনের সেট')}</h2>${sets()}</section>
   <section class="card section list"><h2>${t('Saved messages','সংরক্ষিত বার্তা')} (${n(state.saved.length)})</h2>
   ${state.saved.length?review(state.saved):`<p>${t('Use Save on any message to keep it here for review.','অনুশীলনের সময় ‘রাখো’ চাপলে এখানে বার্তাটি আবার দেখতে পাবে।')}</p><a class="secondary" href="#practice">${t('Go to practice','অনুশীলনে যাও')}</a>`}</section></div>
@@ -169,7 +172,8 @@ function guide(){
 function render(focus){
  const expanded=[...document.querySelectorAll('details[open]')].map(d=>d.id||d.querySelector('[data-id]')?.dataset.id);
  header();
- app.innerHTML=(persistent?'':`<p class="clue">${t('Storage unavailable. Progress will last only on this page.','স্টোরেজ বন্ধ। এই পেজ ছাড়লে অগ্রগতি থাকবে না।')}</p>`)+({practice,calls:callView,progress:stats,guide}[page()])();
+ app.innerHTML=(persistent?'':`<p class="clue">${t('Storage unavailable. Progress will last only on this page.','স্টোরেজ বন্ধ। এই পেজ ছাড়লে অগ্রগতি থাকবে না।')}</p>`)+({scan:scanner,practice,calls:callView,progress:stats,guide,assistant:coach}[page()])();
+ if(page()==='scan')bindStation();
  if(page()==='calls')mountCalls();else newCallDraft();
  document.querySelectorAll('details').forEach(d=>d.open=expanded.includes(d.id||d.querySelector('[data-id]')?.dataset.id));
  if(focus){
@@ -190,10 +194,11 @@ function modal(which){
   </ol><p>${t('These are fictional exercises. A “Legit” result does not verify any real message.','সব উদাহরণ কাল্পনিক। এখানে আসল উত্তর পেলেও বাস্তব কোনো বার্তার সত্যতা প্রমাণ হয় না।')}</p>
   <button class="primary" data-act="close">${t('Got it','বুঝেছি')}</button>`],
  topics:[t('Choose a practice set','সেট বেছে নাও'),sets()],
- privacy:[t('Privacy & data','গোপনীয়তা ও ডেটা'),`<p>${t('PhishSpot uses fictional messages. It never connects to your inbox or asks for credentials. The app keeps your language, bookmarks and answers in this browser only. People sharing this browser profile may see them.','PhishSpot-এ সব বার্তা কাল্পনিক। এটি ইনবক্সে ঢোকে না, লগইন তথ্যও চায় না। ভাষা, সংরক্ষিত বার্তা আর উত্তর এই ব্রাউজারেই থাকে। একই ব্রাউজার প্রোফাইলের অন্য ব্যবহারকারীরা এগুলো দেখতে পাবেন।')}</p>
-  <p>${t('Call Check analyses your typed notes and selections in memory. The app does not store them. The hosting service may keep standard access logs. External guides open on the FTC website.','কলের বিবরণ আর নির্বাচিত সংকেত শুধু ওই পেজে যাচাই করা হয়। অ্যাপ এগুলো সেভ করে না। হোস্টিং সেবা সাধারণ অ্যাক্সেস লগ রাখতে পারে। বাইরের নির্দেশিকা FTC-এর ওয়েবসাইটে খুলবে।')}</p>
+ privacy:[t('Privacy & data','গোপনীয়তা ও ডেটা'),`<p>${t('Scans run in your browser. PhishSpot never connects to your inbox or calls. Leaving a tool clears your input. Your PDF is saved only if you choose to download it.','তোমার ব্রাউজারেই যাচাই হয়। ইনবক্স বা ফোন কল ব্যবহার করা হয় না। টুল বদলালে ইনপুট মুছে যায়। চাইলে PDF ডাউনলোড করতে পারো।')}</p>
+  <p>${t('Your settings, practice results and bookmarks stay in this browser. Optional scan history stores time, type, topic and warning level. Anyone using this browser profile can see them.','সেটিংস, অনুশীলনের ফল ও বুকমার্ক এই ব্রাউজারে থাকে। ইতিহাস চালু করলে সময়, ধরন, বিষয় ও ঝুঁকি রাখা হয়। একই ব্রাউজার প্রোফাইলের অন্য কেউ এগুলো দেখতে পারে।')}</p>
+  <p>${t('The browser caches app files. Speech and OCR download software and models from jsDelivr and Hugging Face. They receive normal network requests, without your content. GitHub hosts this site and public feedback. External guides open on other sites.','ব্রাউজারে অ্যাপের ফাইল ক্যাশ হয়। অডিও ও ছবি পড়তে jsDelivr ও Hugging Face থেকে সফটওয়্যার ও মডেল নামানো হয়। তারা সাধারণ নেটওয়ার্ক অনুরোধ পায়। তোমার কনটেন্ট পাঠানো হয় না। GitHub-এ সাইট ও প্রকাশ্য মতামত থাকে। বাইরের নির্দেশিকা অন্য সাইটে খুলবে।')}</p>
   <button class="secondary" data-act="clear">${t('Reset progress','পুরো অগ্রগতি মুছো')}</button>`],
- clear:[t('Reset progress?','অগ্রগতি মুছবে?'),`<p>${t('This deletes your scores, saved messages and all current rounds on this browser. You cannot undo it.','এই ব্রাউজারের স্কোর, সংরক্ষিত বার্তা আর সব রাউন্ড মুছে যাবে। ফেরানো যাবে না।')}</p><div class="actions">
+ clear:[t('Reset progress?','অগ্রগতি মুছবে?'),`<p>${t('This deletes scan summaries, scores, saved messages and all current rounds on this browser. You cannot undo it.','এই ব্রাউজারের স্ক্যানের সারাংশ, স্কোর, সংরক্ষিত বার্তা আর সব রাউন্ড মুছে যাবে। ফেরানো যাবে না।')}</p><div class="actions">
   <button class="secondary" data-act="close">${t('Cancel','বাতিল')}</button><button class="primary danger" data-act="confirm">${t('Delete progress','মুছে ফেলো')}</button></div>`]
  }[which];
  popup.innerHTML=`<div class="row between"><h2 id="popupTitle">${title}</h2><button class="x" aria-label="${t('Close','বন্ধ করো')}" data-act="close">${icon('close')}</button></div>${content}`;
@@ -208,10 +213,10 @@ function act(action,id){
  const r=current();
  let focus;
  switch(action){
-  case 'lang': state.lang=id; focus=`[data-act="lang"][data-id="${id}"]`;break;
+  case 'lang': stopMedia();state.lang=id; focus=`[data-act="lang"][data-id="${id}"]`;break;
   case 'how':case 'topics':case 'privacy':case 'clear':modal(action);return;
   case 'close':popup.close();return;
-  case 'confirm':popup.close();newCallDraft();state={...fresh(),lang:state.lang};hideClues();commit();render();notice(t('Progress reset','অগ্রগতি মুছে ফেলা হয়েছে'));return;
+  case 'confirm':popup.close();newCallDraft();clearScan();messages=[];record={...emptyLog(),theme:record.theme};stash();state={...fresh(),lang:state.lang};hideClues();commit();render();notice(t('Progress reset','অগ্রগতি মুছে ফেলা হয়েছে'));return;
   case 'set':popup.close();state.topic=id;commit();navigatePractice();return;
   case 'save': {
     const saved=state.saved.includes(id);
@@ -224,6 +229,7 @@ function act(action,id){
   case 'hint':showHint=!showHint;focus='[data-act="hint"]';break;
   case 'phish':case 'legit':
     if(!answer(state,action==='phish')) return;
+    saveDay(cases[r.ids[r.pos]].phish===(action==='phish'));
     focus='#feedback';break;
   case 'next':
     advance(state); hideClues();
@@ -253,5 +259,5 @@ document.addEventListener('keydown',evt=>{
  const k=evt.key.toLowerCase();
  if(k==='p'||k==='l'){evt.preventDefault();act(k==='p'?'phish':'legit');}
 });
-window.addEventListener('hashchange',()=>{if(popup.open)popup.close();render();window.scrollTo(0,0);});
+updateTheme();scanMode=modeFromUrl();
 render();
