@@ -2,6 +2,8 @@
 
 [Open PhishSpot](https://sabbirshuvos.github.io/phishspot/) · [Call Check](https://sabbirshuvos.github.io/phishspot/#calls) · [Practice](https://sabbirshuvos.github.io/phishspot/#practice)
 
+[![Scanner tests](https://github.com/sabbirshuvos/phishspot/actions/workflows/checks.yml/badge.svg?branch=main)](https://github.com/sabbirshuvos/phishspot/actions/workflows/checks.yml) · [Portfolio case study](https://sabbirshuvos.github.io/#phishspot)
+
 PhishSpot helps people spot suspicious requests in messages, links and calls. The interface works in English and বাংলা. The rules recognise selected English, Bangla, Banglish and Hindi phrases, including mobile wallet impersonation, unexpected delivery charges, scholarship offers, job fees and urgent requests for codes.
 
 ## Try it
@@ -42,3 +44,13 @@ GitHub Pages serves the root of `main`. Keep paths relative to the project. When
 - [FTC phone scams](https://consumer.ftc.gov/articles/phone-scams)
 - [FTC phishing guide](https://consumer.ftc.gov/articles/how-recognize-avoid-phishing-scams)
 
+## Architecture
+
+```mermaid
+flowchart LR
+    Text[Message or link] --> Scan[Rules and text matching]
+    Files[Images and audio] --> Extract[Local extraction]
+    Extract --> Scan
+    Scan --> Review[Warning signs and next steps]
+    Review --> Report[Optional PDF]
+```
